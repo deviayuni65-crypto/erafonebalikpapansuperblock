@@ -1,0 +1,2597 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Erafone Store Leader Dashboard — Pantau Sales & Aktivitas Tim</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #e11d48;
+      color: #ffffff;
+    }
+    .tab-inactive {
+      color: #475569;
+      background-color: transparent;
+    }
+    .tab-inactive:hover {
+      background-color: #f1f5f9;
+      color: #0f172a;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 6px;
+      width: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 gap-3">
+        <!-- Brand & Store Info -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-600 flex items-center justify-center text-white font-bold text-lg shadow-sm shrink-0">
+            E
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 id="storeNameDisplay" class="text-base sm:text-lg font-bold text-slate-900 leading-tight">
+                Erafone Megastore Balikpapan
+              </h1>
+              <span id="roleBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                Store Leader
+              </span>
+              <span id="syncStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                Mode Lokal
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5" id="currentDateDisplay">Selasa, 8 Desember 2026</p>
+          </div>
+        </div>
+
+        <!-- Global Controls & Mode Switcher -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <input id="dateFilter" type="date" class="text-sm border border-slate-300 rounded-lg px-2.5 py-1 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500" title="Pilih Tanggal" />
+          <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Pilih Mode Tampilan">
+            <button id="btnModeLeader" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+              Store Leader
+            </button>
+            <button id="btnModeCrew" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+              Mode Crew
+            </button>
+          </div>
+
+          <div id="leaderControls" class="flex items-center gap-2 flex-wrap">
+            <button id="btnOpenSaleModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium transition shadow-sm">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              <span>Catat Sales</span>
+            </button>
+
+            <button id="btnOpenActivityModal" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition shadow-sm">
+              <i data-lucide="check-square" class="w-4 h-4"></i>
+              <span>Log Aktivitas</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="leaderNav" class="flex items-center gap-1 overflow-x-auto pb-2.5 pt-1 custom-scrollbar" aria-label="Navigasi Utama">
+        <button type="button" data-tab="overview" class="nav-tab tab-active inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Ringkasan Harian</span>
+        </button>
+        <button type="button" data-tab="sales" class="nav-tab tab-inactive inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="trending-up" class="w-4 h-4"></i>
+          <span>Sales & Performa Tim</span>
+        </button>
+        <button type="button" data-tab="activities" class="nav-tab tab-inactive inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          <span>Aktivitas & SOP Tim</span>
+        </button>
+        <button type="button" data-tab="settings" class="nav-tab tab-inactive inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">
+          <i data-lucide="sliders" class="w-4 h-4"></i>
+          <span>Target & Laporan</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- TAB 1: OVERVIEW -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Omzet Card -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Omzet Hari Ini</span>
+            <span class="p-2 rounded-lg bg-rose-50 text-rose-600">
+              <i data-lucide="wallet" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="mt-2">
+            <div id="kpiRevenue" class="text-2xl font-bold text-slate-900">Rp 0</div>
+            <div class="flex items-center justify-between text-xs mt-1.5">
+              <span id="kpiRevenueTarget" class="text-slate-500">Target: Rp 0</span>
+              <span id="kpiRevenuePct" class="font-semibold text-rose-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden">
+              <div id="kpiRevenueBar" class="bg-rose-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div id="kpiRevenueMtd" class="text-[11px] font-medium text-slate-600 mt-2 pt-2 border-t border-slate-100">MTD Bulan Ini: Rp 0</div>
+          </div>
+        </div>
+
+        <!-- Units Sold Card -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Unit Terjual (Harian)</span>
+            <span class="p-2 rounded-lg bg-blue-50 text-blue-600">
+              <i data-lucide="smartphone" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="mt-2">
+            <div id="kpiUnits" class="text-2xl font-bold text-slate-900">0 Unit</div>
+            <p id="kpiUnitsBreakdown" class="text-xs text-slate-500 mt-1.5">0 HP • 0 Aksesoris/Lainnya</p>
+            <div id="kpiTransactionsCount" class="text-xs font-medium text-blue-600 mt-2">0 Transaksi tercatat</div>
+          </div>
+        </div>
+
+        <!-- Activities Card -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Aktivitas & SOP Tim</span>
+            <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+              <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="mt-2">
+            <div id="kpiActivities" class="text-2xl font-bold text-slate-900">0 / 0</div>
+            <div class="flex items-center justify-between text-xs mt-1.5">
+              <span class="text-slate-500">Tingkat penyelesaian</span>
+              <span id="kpiActivitiesPct" class="font-semibold text-emerald-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 rounded-full h-2 mt-2 overflow-hidden">
+              <div id="kpiActivitiesBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- AR Transaksi Hari Ini -->
+        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">AR Transaksi Hari Ini</span>
+            <span class="p-2 rounded-lg bg-amber-50 text-amber-600">
+              <i data-lucide="percent" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <div class="mt-3 space-y-2.5">
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">Acc / IoT</span>
+                <span id="kpiArAccPct" class="font-bold text-blue-600">0%</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div id="kpiArAccBar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold text-slate-700">Boltec</span>
+                <span id="kpiArBoltecPct" class="font-bold text-emerald-600">0%</span>
+              </div>
+              <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                <div id="kpiArBoltecBar" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Team Sales Bar Chart -->
+        <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Omzet vs Target per Anggota Tim</h2>
+              <p class="text-xs text-slate-500">Perbandingan pencapaian sales harian (dalam Juta Rupiah)</p>
+            </div>
+          </div>
+          <div class="relative h-72">
+            <canvas id="teamSalesChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Category Doughnut Chart -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-4">
+            <h2 class="text-base font-bold text-slate-900">Komposisi Kategori</h2>
+            <p class="text-xs text-slate-500">Distribusi omzet berdasarkan kategori produk</p>
+          </div>
+          <div class="relative h-72">
+            <canvas id="categoryChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Sales by Crew Box Bars -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Sales Harian by Crew &amp; Target Daily</h2>
+            <p class="text-xs text-slate-500">Pencapaian omzet hari ini tiap anggota tim terhadap target daily masing-masing</p>
+          </div>
+          <span id="overviewCrewDailyBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 self-start sm:self-center">
+            Total Tim: 0%
+          </span>
+        </div>
+        <div id="overviewCrewDailyBoxes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Sales by Category Table (Store Summary) -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Sales by Kategori</h2>
+            <p class="text-xs text-slate-500">Rincian unit terjual, omzet harian, porsi kontribusi, dan akumulasi bulan ini (MTD)</p>
+          </div>
+          <span id="overviewCategoryTotalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 self-start sm:self-center">
+            Total Hari Ini: Rp 0
+          </span>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-2.5 px-3">Kategori</th>
+                <th class="py-2.5 px-3 text-right">Unit Hari Ini</th>
+                <th class="py-2.5 px-3 text-right">Omzet Hari Ini (Rp)</th>
+                <th class="py-2.5 px-3 text-right">Porsi</th>
+                <th class="py-2.5 px-3 text-right">MTD Bulan Ini (Rp)</th>
+              </tr>
+            </thead>
+            <tbody id="overviewCategoryBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tfoot id="overviewCategoryFoot" class="border-t-2 border-slate-300 bg-slate-50 text-sm font-bold text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Recent Activity & Latest Sales -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Pending / Priority Activities -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Pantauan Aktivitas Tim</h2>
+              <p class="text-xs text-slate-500">Klik untuk menandai selesai secara langsung</p>
+            </div>
+            <button type="button" data-goto-tab="activities" class="text-xs font-semibold text-rose-600 hover:text-rose-700">
+              Lihat Semua →
+            </button>
+          </div>
+          <div id="overviewActivityList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Latest Sales -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Transaksi Terbaru</h2>
+              <p class="text-xs text-slate-500">Penjualan terakhir yang masuk hari ini</p>
+            </div>
+            <button type="button" data-goto-tab="sales" class="text-xs font-semibold text-rose-600 hover:text-rose-700">
+              Lihat Semua →
+            </button>
+          </div>
+          <div id="overviewSalesList" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TEAM SALES & TRANSACTIONS -->
+    <section id="tab-sales" class="tab-panel hidden space-y-6">
+      <!-- Team Leaderboard -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Leaderboard Performa Sales Tim</h2>
+            <p class="text-xs text-slate-500" id="leaderboardSubtitle">Peringkat berdasarkan total omzet 1 bulan (MTD)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 self-start sm:self-center">
+            <select id="leaderboardCategoryFilter" class="text-xs font-medium border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="all">All Kategori</option>
+              <option value="Device">1. Device</option>
+              <option value="Acc IoT">2. Acc IoT</option>
+              <option value="Indosat">3. Indosat</option>
+              <option value="XL">4. XL</option>
+              <option value="Telkomsel">5. Telkomsel</option>
+              <option value="Boltec">6. Boltec</option>
+              <option value="CE/TV">7. CE/TV</option>
+            </select>
+            <button id="btnExportLeaderboard" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Export Excel</span>
+            </button>
+          </div>
+        </div>
+        <div id="teamLeaderboard" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+
+      <!-- MTD Store Sales by Category Table -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Penjualan MTD (Awal Bulan s/d Sekarang) by Kategori</h2>
+            <p class="text-xs text-slate-500" id="salesMtdSubtitle">Akumulasi omzet toko bulan ini beserta target, gap, dan persentase pencapaian</p>
+          </div>
+          <div class="flex items-center gap-2 self-start sm:self-center">
+            <span id="salesMtdBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+              Pencapaian: 0%
+            </span>
+            <button id="btnExportMtdCat" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Export Excel</span>
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-2.5 px-3">Kategori</th>
+                <th class="py-2.5 px-3 text-right">Unit MTD</th>
+                <th class="py-2.5 px-3 text-right">Target MTD (Rp)</th>
+                <th class="py-2.5 px-3 text-right">Aktual MTD (Rp)</th>
+                <th class="py-2.5 px-3 text-right">Gap Target (Rp)</th>
+                <th class="py-2.5 px-3 text-right">Persentase</th>
+              </tr>
+            </thead>
+            <tbody id="salesMtdBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tfoot id="salesMtdFoot" class="border-t-2 border-slate-300 bg-slate-50 text-sm font-bold text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sales by Sales Person & Category Matrix -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Penjualan by Sales Person per Kategori</h2>
+            <p class="text-xs text-slate-500">Rincian kontribusi masing-masing sales di setiap kategori produk</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap self-start sm:self-center">
+            <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Periode Matriks Sales">
+              <button id="btnMatrixDay" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                Hari Ini
+              </button>
+              <button id="btnMatrixMtd" type="button" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+                MTD Bulan Ini
+              </button>
+            </div>
+            <button id="btnExportSalesMatrix" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Export Excel</span>
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-2.5 px-3">Sales Person</th>
+                <th class="py-2.5 px-3 text-right">Device</th>
+                <th class="py-2.5 px-3 text-right">Acc IoT</th>
+                <th class="py-2.5 px-3 text-right">Indosat</th>
+                <th class="py-2.5 px-3 text-right">XL</th>
+                <th class="py-2.5 px-3 text-right">Telkomsel</th>
+                <th class="py-2.5 px-3 text-right">Boltec</th>
+                <th class="py-2.5 px-3 text-right">CE/TV</th>
+                <th class="py-2.5 px-3 text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody id="salesPersonCatBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tfoot id="salesPersonCatFoot" class="border-t-2 border-slate-300 bg-slate-50 text-sm font-bold text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Sales Transaction Table -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Log Transaksi Penjualan</h2>
+            <p class="text-xs text-slate-500">Detail seluruh gadget & aksesoris yang terjual</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="salesSearchInput" type="text" placeholder="Cari produk atau sales..." class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-rose-500 w-full sm:w-48" />
+            <select id="salesCategoryFilter" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="all">Semua Kategori</option>
+              <option value="Device">Device</option>
+              <option value="Acc IoT">Acc IoT</option>
+              <option value="Indosat">Indosat</option>
+              <option value="XL">XL</option>
+              <option value="Telkomsel">Telkomsel</option>
+              <option value="Boltec">Boltec</option>
+              <option value="CE/TV">CE/TV</option>
+            </select>
+            <button id="btnExportSalesLog" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition">
+              <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-600"></i>
+              <span>Export Excel</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-3 px-3">Waktu</th>
+                <th class="py-3 px-3">Sales / Crew</th>
+                <th class="py-3 px-3">Produk / SKU</th>
+                <th class="py-3 px-3">Kategori</th>
+                <th class="py-3 px-3 text-right">Qty</th>
+                <th class="py-3 px-3 text-right">Total (Rp)</th>
+                <th class="py-3 px-3 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="salesTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TEAM ACTIVITIES & SOP -->
+    <section id="tab-activities" class="tab-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Checklist Aktivitas & SOP Harian</h2>
+            <p class="text-xs text-slate-500">Pantau kedisiplinan operasional tim dari opening hingga closing</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="activityStatusFilter" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="all">Semua Status</option>
+              <option value="pending">Belum Selesai</option>
+              <option value="done">Sudah Selesai</option>
+            </select>
+            <select id="activityPicFilter" class="text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="all">Semua Anggota Tim</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="activitiesFullList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: TARGETS & REPORTS -->
+    <section id="tab-settings" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Store & Team Targets -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Pengaturan Toko & Target Harian</h2>
+            <p class="text-xs text-slate-500">Sesuaikan nama cabang dan target omzet harian toko maupun tim</p>
+          </div>
+
+          <div>
+            <label for="inputStoreName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Toko / Cabang</label>
+            <input id="inputStoreName" type="text" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+
+          <div>
+            <label for="inputStoreTarget" class="block text-xs font-semibold text-slate-700 mb-1">Target Harian Tim (Otomatis dari Gap All Kategori Toko, Rp)</label>
+            <input id="inputStoreTarget" type="number" min="1000000" step="500000" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Target Harian Individu (Otomatis dari Gap All Kategori)</h3>
+            <div id="memberTargetsContainer" class="space-y-2.5"></div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">Target Bulanan per Kategori (per Crew, Rp)</h3>
+            <div id="categoryTargetsContainer" class="space-y-2.5"></div>
+          </div>
+
+          <button id="btnSaveTargets" type="button" class="w-full py-2 px-4 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition">
+            Simpan Pengaturan Target
+          </button>
+        </div>
+
+        <!-- Export & Reporting -->
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Laporan & Ekspor Data</h2>
+            <p class="text-xs text-slate-500">Kirim rekap cepat ke Area Manager atau unduh data transaksi</p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold text-slate-700">Preview Rekap WhatsApp (Closing Report)</span>
+              <button id="btnCopyWaReport" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Salin Teks</span>
+              </button>
+            </div>
+            <pre id="waReportPreview" class="text-xs text-slate-700 whitespace-pre-wrap font-mono leading-relaxed bg-white p-3 rounded-lg border border-slate-200 max-h-60 overflow-y-auto custom-scrollbar"></pre>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <button id="btnExportCsv" type="button" class="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>Unduh CSV Sales</span>
+            </button>
+            <button id="btnResetDemo" type="button" class="inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-medium transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>Reset Data Awal</span>
+            </button>
+          </div>
+
+          <!-- PIN & Online Sync Settings -->
+          <div class="pt-4 border-t border-slate-200 space-y-3">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Keamanan PIN &amp; Sinkronisasi Online (Google Sheets)</h3>
+              <p class="text-xs text-slate-500">Kunci akses Store Leader dengan PIN dan hubungkan ke Google Apps Script agar HP tim tersinkron otomatis</p>
+            </div>
+            <div>
+              <label for="inputLeaderPin" class="block text-xs font-semibold text-slate-700 mb-1">PIN Store Leader (bawaan: 1234)</label>
+              <input id="inputLeaderPin" type="password" inputmode="numeric" maxlength="8" placeholder="1234" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label for="inputSyncUrl" class="block text-xs font-semibold text-slate-700 mb-1">URL Web App Google Apps Script</label>
+              <input id="inputSyncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button id="btnSaveSync" type="button" class="py-2 px-3 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition">
+                Simpan PIN &amp; URL Sync
+              </button>
+              <button id="btnSyncNow" type="button" class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-lg border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-semibold transition">
+                <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                <span>Sync Sekarang</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREW MODE VIEW (KIOSK / CHECK-IN TIM) -->
+    <section id="crewModeView" class="hidden space-y-6">
+      <!-- Crew Member Selector -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Mode Crew — Pilih Nama Anda</h2>
+            <p class="text-xs text-slate-500">Centang SOP yang sudah dikerjakan atau catat penjualan Anda hari ini</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-full self-start sm:self-center">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Tersinkron ke Dashboard Store Leader</span>
+          </span>
+        </div>
+        <div id="crewSelectorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+      </div>
+
+      <!-- Selected Crew Personal Banner -->
+      <div class="bg-slate-900 text-white rounded-xl p-5 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h3 id="crewSelectedName" class="text-lg font-bold">-</h3>
+            
+          </div>
+          <p id="crewSelectedRole" class="text-xs text-slate-300 mt-0.5">-</p>
+          <div class="flex flex-wrap items-center gap-4 mt-3 text-sm">
+            <div>
+              <span class="text-slate-400 text-xs block">Omzet Hari Ini</span>
+              <span id="crewPersonalRev" class="font-bold text-rose-400">Rp 0</span>
+              <span id="crewPersonalPct" class="text-xs text-slate-300 ml-1">(0%)</span>
+              <span id="crewPersonalMtd" class="text-[11px] text-slate-400 block mt-0.5">MTD: Rp 0</span>
+            </div>
+            <div>
+              <span class="text-slate-400 text-xs block">Unit Terjual</span>
+              <span id="crewPersonalUnits" class="font-bold">0 Unit</span>
+            </div>
+            <div>
+              <span class="text-slate-400 text-xs block">SOP Selesai</span>
+              <span id="crewPersonalSop" class="font-bold text-emerald-400">0 / 0</span>
+            </div>
+          </div>
+        </div>
+        <button id="btnCrewAddSale" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold transition shadow-sm shrink-0">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Catat Penjualan Saya</span>
+        </button>
+      </div>
+
+      <!-- Crew Monthly Sales Recap by Category -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Total Penjualan Bulan Ini</h3>
+            <p class="text-xs text-slate-500" id="crewMonthlySubtitle">Akumulasi awal hingga akhir bulan</p>
+          </div>
+          <span id="crewMonthlyBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 self-start sm:self-center">
+            Total: Rp 0
+          </span>
+        </div>
+
+        <!-- Monthly Target & Projection Metrics -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Target Bulan Ini</span>
+            <span id="crewMonthTarget" class="text-sm font-bold text-slate-900 mt-1 block">Rp 0</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Gap Target</span>
+            <span id="crewMonthGap" class="text-sm font-bold text-rose-600 mt-1 block">Rp 0</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Target Daily (Otomatis)</span>
+            <span id="crewMonthDailyTarget" class="text-sm font-bold text-slate-900 mt-1 block">Rp 0</span>
+            <span id="crewMonthDailySub" class="text-[11px] text-slate-500 mt-0.5 block">Gap ÷ 1 hari tersisa</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 block">Estimasi Akhir Bulan</span>
+            <span id="crewMonthEstimate" class="text-sm font-bold text-blue-600 mt-1 block">Rp 0</span>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 col-span-2 sm:col-span-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Persentase</span>
+              <span id="crewMonthPct" class="text-xs font-bold text-rose-600">0%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 mt-2 overflow-hidden">
+              <div id="crewMonthPctBar" class="bg-rose-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Crew Checklist & Personal Sales -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900">Checklist Aktivitas & SOP Saya</h3>
+            <p class="text-xs text-slate-500">Tap kotak di sebelah kiri setelah tugas selesai dilakukan</p>
+          </div>
+          <div id="crewChecklist" class="space-y-2.5"></div>
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+          <div class="mb-4">
+            <h3 class="text-base font-bold text-slate-900">Penjualan Saya Hari Ini</h3>
+            <p class="text-xs text-slate-500">Daftar transaksi yang sudah Anda catat</p>
+          </div>
+          <div id="crewSalesList" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Target by Category -->
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">Target by Kategori (Bulan Ini)</h3>
+            <p class="text-xs text-slate-500">Perbandingan pencapaian aktual terhadap target bulanan per kategori</p>
+          </div>
+          <span id="crewCatTargetSummaryBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200 self-start sm:self-center">
+            Pencapaian: 0%
+          </span>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                <th class="py-2.5 px-3">Kategori</th>
+                <th class="py-2.5 px-3 text-right">Target (Rp)</th>
+                <th class="py-2.5 px-3 text-right">Aktual (Rp)</th>
+                <th class="py-2.5 px-3 text-right">Gap (Rp)</th>
+                <th class="py-2.5 px-3 text-right">Target Daily (Rp)</th>
+                <th class="py-2.5 px-3 text-right">Pencapaian</th>
+              </tr>
+            </thead>
+            <tbody id="crewCatTargetBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            <tfoot id="crewCatTargetFoot" class="border-t-2 border-slate-300 bg-slate-50 text-sm font-bold text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add Sale (Up to 4 items per transaction) -->
+  <div id="saleModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-xl space-y-4 custom-scrollbar">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-slate-900">Catat Penjualan Baru</h3>
+          <p class="text-xs text-slate-500">Bisa menambahkan hingga 4 item dalam 1 transaksi</p>
+        </div>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-600" data-modal="saleModal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="saleForm" class="space-y-4">
+        <div>
+          <label for="saleMember" class="block text-xs font-semibold text-slate-700 mb-1">Nama Sales / Crew</label>
+          <select id="saleMember" required class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Daftar Item (<span id="saleItemCountLabel">1</span>/4)</span>
+            <button id="btnAddSaleItem" type="button" class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 hover:text-rose-700">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span>Tambah Item</span>
+            </button>
+          </div>
+          <div id="saleItemsContainer" class="space-y-3"></div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t border-slate-200">
+          <div>
+            <span class="text-xs text-slate-500 block">Total Transaksi</span>
+            <span id="saleModalTotal" class="text-lg font-bold text-rose-600">Rp 0</span>
+          </div>
+          <div class="flex justify-end gap-2">
+            <button type="button" class="close-modal px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50" data-modal="saleModal">Batal</button>
+            <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Simpan Transaksi</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add Activity -->
+  <div id="activityModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Tambah Aktivitas / Tugas Tim</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-600" data-modal="activityModal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="activityForm" class="space-y-3">
+        <div>
+          <label for="actTitle" class="block text-xs font-semibold text-slate-700 mb-1">Nama Aktivitas / SOP</label>
+          <input id="actTitle" type="text" required placeholder="Contoh: Cek stok iPhone 16 series & update display" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="actPic" class="block text-xs font-semibold text-slate-700 mb-1">Penanggung Jawab (PIC)</label>
+            <select id="actPic" required class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500"></select>
+          </div>
+          <div>
+            <label for="actCategory" class="block text-xs font-semibold text-slate-700 mb-1">Fase Operasional</label>
+            <select id="actCategory" required class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="Opening & Briefing">Opening & Briefing</option>
+              <option value="Operasional & CRM">Operasional & CRM</option>
+              <option value="Merchandising & Stok">Merchandising & Stok</option>
+              <option value="Promosi, Konten & Flyering">Promosi, Konten &amp; Flyering</option>
+              <option value="Closing & Rekonsiliasi">Closing &amp; Rekonsiliasi</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="actPriority" class="block text-xs font-semibold text-slate-700 mb-1">Prioritas</label>
+            <select id="actPriority" required class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+              <option value="Tinggi">Tinggi</option>
+              <option value="Sedang">Sedang</option>
+              <option value="Normal">Normal</option>
+            </select>
+          </div>
+          <div>
+            <label for="actTime" class="block text-xs font-semibold text-slate-700 mb-1">Target Jam</label>
+            <input id="actTime" type="time" value="15:00" required class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-3">
+          <button type="button" class="close-modal px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50" data-modal="activityModal">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold">Tambah Aktivitas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Store Leader PIN -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">Masukkan PIN Store Leader</h3>
+        <button type="button" class="close-modal text-slate-400 hover:text-slate-600" data-modal="pinModal">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="pinForm" class="space-y-3">
+        <div>
+          <label for="pinInput" class="block text-xs font-semibold text-slate-700 mb-1">PIN Akses (bawaan: 1234)</label>
+          <input id="pinInput" type="password" inputmode="numeric" required placeholder="Masukkan PIN" class="w-full text-sm border border-slate-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <p id="pinErrorMsg" class="text-xs text-rose-600 mt-1 hidden">PIN salah. Silakan coba lagi.</p>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="close-modal px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50" data-modal="pinModal">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold">Buka Store Leader</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-lg transition-all">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastMessage">Berhasil disimpan</span>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'erafone_store_leader_v6';
+    const DEFAULT_SOP_TEMPLATES = [
+      { title: '1. Membaca dan memahami promo', category: 'Opening & Briefing', priority: 'Tinggi', shift1Time: '09:30', shift2Time: '14:00' },
+      { title: '2. Live sosial media', category: 'Promosi, Konten & Flyering', priority: 'Tinggi', shift1Time: '13:00', shift2Time: '15:30' },
+      { title: '3. Membuat konten harian', category: 'Promosi, Konten & Flyering', priority: 'Sedang', shift1Time: '14:30', shift2Time: '16:30' },
+      { title: '4. FU database', category: 'Operasional & CRM', priority: 'Tinggi', shift1Time: '15:00', shift2Time: '17:30' },
+      { title: '5. Flyering mencari Google review', category: 'Promosi, Konten & Flyering', priority: 'Tinggi', shift1Time: '16:00', shift2Time: '18:30' }
+    ];
+
+    function getTodayStr() {
+      const d = new Date();
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function formatIndoDate(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      const d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      return d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    const DEFAULT_DATA = {
+      storeName: 'Erafone Megastore Balikpapan',
+      leaderPin: '1234',
+      syncUrl: '',
+      updatedAt: 0,
+      storeTarget: 85000000,
+      categoryTargets: {
+        'Device': 300000000,
+        'Acc IoT': 45000000,
+        'Indosat': 10000000,
+        'XL': 10000000,
+        'Telkomsel': 15000000,
+        'Boltec': 20000000,
+        'CE/TV': 50000000
+      },
+      team: [
+        { id: 'm1', name: 'Rahma', role: 'Erafone Crew', target: 25000000 },
+        { id: 'm2', name: 'Nayla', role: 'Erafone Crew', target: 20000000 },
+        { id: 'm3', name: 'Yusa', role: 'Erafone Crew', target: 18000000 },
+        { id: 'm4', name: 'Marsel', role: 'Erafone Crew', target: 15000000 }
+      ],
+      sales: [],
+      activities: [
+        // Rahma
+        { id: 'a_m1_1', title: '1. Membaca dan memahami promo', picId: 'm1', category: 'Opening & Briefing', priority: 'Tinggi', targetTime: '09:30', done: false, completedAt: null },
+        { id: 'a_m1_2', title: '2. Live sosial media', picId: 'm1', category: 'Promosi, Konten & Flyering', priority: 'Tinggi', targetTime: '13:00', done: false, completedAt: null },
+        { id: 'a_m1_3', title: '3. Membuat konten harian', picId: 'm1', category: 'Promosi, Konten & Flyering', priority: 'Sedang', targetTime: '14:30', done: false, completedAt: null },
+        { id: 'a_m1_4', title: '4. FU database', picId: 'm1', category: 'Operasional & CRM', priority: 'Tinggi', targetTime: '15:00', done: false, completedAt: null },
+        { id: 'a_m1_5', title: '5. Flyering mencari Google review', picId: 'm1', category: 'Promosi, Konten & Flyering', priority: 'Tinggi', targetTime: '16:00', done: false, completedAt: null },
+        // Nayla
+        { id: 'a_m2_1', title: '1. Membaca dan memahami promo', picId: 'm2', category: 'Opening & Briefing', priority: 'Tinggi', targetTime: '09:30', done: false, completedAt: null },
+        { id: 'a_m2_2', title: '2. Live sosial media', picId: 'm2', category: 'Promosi, Konten & Flyering', priority: 'Tinggi', targetTime: '13:00', done: false, completedAt: null },
+        { id: 'a_m2_3', title: '3. Membuat konten harian', picId: 'm2', category: 'Promosi, Konten & Flyering', priority: 'Sedang', targetTime: '14:30', done: false, completedAt: null },
+        { id: 'a_m2_4', title: '4. FU database', picId: 'm2', category: 'Operasional & CRM', priority: 'Tinggi', targetTime: '15:00', done: false, completedAt: null },
+        { id: 'a_m2_5', title: '5. Flyering mencari Google review', picId: 'm2', category: 'Promosi, Konten & Flyering', priority: 'Tinggi', targetTime: '16:00', done: false, completedAt: null },
+        // Yusa
+        { id: 'a_m3_1', title: '1. Membaca dan memahami promo', picId: 'm3', category: 'Opening & Briefing', priority: 'Tinggi', targetTime: '09:30', done: false, completedAt: null },
+        { id: 'a_m3_2', title: '2. Live sosial media', picId: 'm3', category: 'Promosi, Konten & Flyering', priority: 'Tinggi', targetTime: '13:00', done: false, completedAt: null },
+        { id: 'a_m3_3', title: '3. Membuat konten harian', picId: 'm3', category: 'Promosi, Konten & Flyering', priority: 'Sedang', targetTime: '14:30', done: false, completedAt: null },
+        { id: 'a_m3_4', title: '4. FU database', picId: 'm3', category: 'Operasional & CRM', priority: 'Tinggi', targetTime: '15:00', done: false, completedAt: null },
+        { id: 'a_m3_5', title: '5. Flyering mencari Google review', picId: 'm3', category: 'Promosi, Konten & Flyering', priority: 'Tinggi', targetTime: '16:00', done: false, completedAt: null },
+        // Marsel
+        { id: 'a_m4_1', title: '1. Membaca dan memahami promo', picId: 'm4', category: 'Opening & Briefing', priority: 'Tinggi', targetTime: '09:30', done: false, completedAt: null },
+        { id: 'a_m4_2', title: '2. Live sosial media', picId: 'm4', category: 'Promosi, Konten & Flyering', priority: 'Tinggi', targetTime: '13:00', done: false, completedAt: null },
+        { id: 'a_m4_3', title: '3. Membuat konten harian', picId: 'm4', category: 'Promosi, Konten & Flyering', priority: 'Sedang', targetTime: '14:30', done: false, completedAt: null },
+        { id: 'a_m4_4', title: '4. FU database', picId: 'm4', category: 'Operasional & CRM', priority: 'Tinggi', targetTime: '15:00', done: false, completedAt: null },
+        { id: 'a_m4_5', title: '5. Flyering mencari Google review', picId: 'm4', category: 'Promosi, Konten & Flyering', priority: 'Tinggi', targetTime: '16:00', done: false, completedAt: null }
+      ]
+    };
+
+    let selectedDate = getTodayStr();
+    let state = loadState();
+    let activeTab = 'overview';
+    let matrixPeriod = 'mtd';
+    let appMode = 'leader';
+    let activeCrewId = (state.team[0] && state.team[0].id) || 'm1';
+    let teamChartInstance = null;
+    let categoryChartInstance = null;
+
+    function buildSopForDate(dateStr, teamList) {
+      const list = [];
+      teamList.forEach(m => {
+        DEFAULT_SOP_TEMPLATES.forEach((tpl, idx) => {
+          list.push({
+            id: `a_${dateStr}_${m.id}_${idx + 1}`,
+            date: dateStr,
+            title: tpl.title,
+            picId: m.id,
+            category: tpl.category,
+            priority: tpl.priority,
+            targetTime: tpl.shift1Time,
+            done: false,
+            completedAt: null
+          });
+        });
+      });
+      return list;
+    }
+
+    function ensureActivitiesForDate(dateStr) {
+      const hasAny = state.activities.some(a => a.date === dateStr);
+      if (!hasAny) {
+        state.activities.push(...buildSopForDate(dateStr, state.team));
+        saveState();
+      }
+    }
+
+    function loadState() {
+      const today = getTodayStr();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.team) && Array.isArray(parsed.sales) && Array.isArray(parsed.activities)) {
+            parsed.sales.forEach(s => { if (!s.date) s.date = today; });
+            parsed.activities.forEach(a => { if (!a.date) a.date = today; });
+            if (!parsed.categoryTargets) parsed.categoryTargets = JSON.parse(JSON.stringify(DEFAULT_DATA.categoryTargets));
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+      const fresh = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      fresh.activities.forEach(a => { a.date = today; });
+      return fresh;
+    }
+
+    let syncPollTimer = null;
+
+    function updateSyncBadge(text, isOnline) {
+      const el = document.getElementById('syncStatusBadge');
+      if (!el) return;
+      el.textContent = text;
+      el.className = isOnline
+        ? 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 border border-slate-200';
+    }
+
+    function saveState(skipRemote) {
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore storage errors
+      }
+      if (!skipRemote && state.syncUrl) {
+        pushRemoteState();
+      }
+    }
+
+    async function pushRemoteState() {
+      if (!state.syncUrl) return;
+      try {
+        updateSyncBadge('Menyimpan...', true);
+        const res = await fetch(state.syncUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'saveState', data: state })
+        });
+        if (res.ok) {
+          const nowStr = new Date().toTimeString().slice(0, 5);
+          updateSyncBadge(`Online • ${nowStr}`, true);
+        } else {
+          updateSyncBadge('Sync gagal', false);
+        }
+      } catch (err) {
+        updateSyncBadge('Offline (Lokal)', false);
+      }
+    }
+
+    async function pullRemoteState(showFeedback) {
+      if (!state.syncUrl) {
+        updateSyncBadge('Mode Lokal', false);
+        return;
+      }
+      try {
+        const sep = state.syncUrl.includes('?') ? '&' : '?';
+        const res = await fetch(state.syncUrl + sep + 'action=get');
+        const json = await res.json();
+        if (json && json.status === 'ok' && json.data) {
+          const remote = json.data;
+          if (!remote.updatedAt || remote.updatedAt >= (state.updatedAt || 0)) {
+            const keepUrl = state.syncUrl;
+            state = remote;
+            state.syncUrl = keepUrl;
+            if (!state.leaderPin) state.leaderPin = '1234';
+            if (!state.categoryTargets) state.categoryTargets = JSON.parse(JSON.stringify(DEFAULT_DATA.categoryTargets));
+            saveState(true);
+            renderAll();
+          }
+          const nowStr = new Date().toTimeString().slice(0, 5);
+          updateSyncBadge(`Online • ${nowStr}`, true);
+          if (showFeedback) showToast('Data berhasil disinkronkan dari Google Sheets');
+        }
+      } catch (err) {
+        updateSyncBadge('Gagal terhubung', false);
+        if (showFeedback) showToast('Gagal terhubung ke URL Google Apps Script');
+      }
+    }
+
+    function startSyncPolling() {
+      if (syncPollTimer) {
+        clearInterval(syncPollTimer);
+        syncPollTimer = null;
+      }
+      if (state.syncUrl) {
+        pullRemoteState(false);
+        syncPollTimer = setInterval(() => pullRemoteState(false), 30000);
+      } else {
+        updateSyncBadge('Mode Lokal', false);
+      }
+    }
+
+    function formatRupiah(num) {
+      const val = Number(num) || 0;
+      return 'Rp ' + val.toLocaleString('id-ID');
+    }
+
+    function getMemberById(id) {
+      return state.team.find(m => m.id === id) || { id: '', name: 'Tidak Diketahui', role: '-', target: 0 };
+    }
+
+    function getShiftFilteredTeam() {
+      return state.team;
+    }
+
+    function getShiftFilteredSales() {
+      return state.sales.filter(s => (s.date || selectedDate) === selectedDate);
+    }
+
+    function getMtdSales() {
+      const monthPrefix = selectedDate.slice(0, 7);
+      return state.sales.filter(s => (s.date || selectedDate).slice(0, 7) === monthPrefix);
+    }
+
+    function getShiftFilteredActivities() {
+      return state.activities.filter(a => (a.date || selectedDate) === selectedDate);
+    }
+
+    function getMonthDateInfo() {
+      const parts = selectedDate.split('-');
+      const yearNum = Number(parts[0]);
+      const monthNum = Number(parts[1]);
+      const dayOfMonth = Math.max(1, Number(parts[2]) || 1);
+      const daysInMonth = new Date(yearNum, monthNum, 0).getDate();
+      const remainingDays = Math.max(1, daysInMonth - dayOfMonth + 1);
+      return { yearNum, monthNum, dayOfMonth, daysInMonth, remainingDays, monthPrefix: selectedDate.slice(0, 7) };
+    }
+
+    function getAutoTargets() {
+      const { daysInMonth, dayOfMonth, remainingDays } = getMonthDateInfo();
+      const catTargets = state.categoryTargets || DEFAULT_DATA.categoryTargets;
+      const crewMonthlyTarget = Object.values(catTargets).reduce((sum, v) => sum + (Number(v) || 0), 0);
+      const storeMonthlyTarget = crewMonthlyTarget * Math.max(1, state.team.length);
+      const mtdSales = getMtdSales();
+      const storeMtdActual = mtdSales.reduce((sum, s) => sum + s.qty * s.price, 0);
+      const storeMtdGap = Math.max(0, storeMonthlyTarget - storeMtdActual);
+      const storeDailyTarget = Math.round(storeMtdGap / remainingDays);
+
+      const getMemberMtdActual = (memberId) =>
+        mtdSales.filter(s => s.memberId === memberId).reduce((sum, s) => sum + s.qty * s.price, 0);
+
+      const getMemberDaily = (memberId) => {
+        const mtdAct = getMemberMtdActual(memberId);
+        const gap = Math.max(0, crewMonthlyTarget - mtdAct);
+        return Math.round(gap / remainingDays);
+      };
+
+      return {
+        daysInMonth,
+        dayOfMonth,
+        remainingDays,
+        crewMonthlyTarget,
+        storeMonthlyTarget,
+        storeMtdActual,
+        storeMtdGap,
+        storeDailyTarget,
+        getMemberMtdActual,
+        getMemberDaily
+      };
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    function renderAll() {
+      ensureActivitiesForDate(selectedDate);
+      document.getElementById('storeNameDisplay').textContent = state.storeName;
+      document.getElementById('dateFilter').value = selectedDate;
+      document.getElementById('currentDateDisplay').textContent = formatIndoDate(selectedDate);
+      populateDropdowns();
+      renderKPIs();
+      renderCharts();
+      renderOverviewCrewDailyTable();
+      renderOverviewCategoryTable();
+      renderOverviewLists();
+      renderLeaderboard();
+      renderSalesMtdTable();
+      renderSalesPersonCategoryTable();
+      renderSalesTable();
+      renderActivitiesFull();
+      renderSettingsTab();
+      renderCrewMode();
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    function populateDropdowns() {
+      const memberOptions = state.team.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+      const saleMember = document.getElementById('saleMember');
+      const actPic = document.getElementById('actPic');
+      const activityPicFilter = document.getElementById('activityPicFilter');
+
+      const prevPicFilter = activityPicFilter.value;
+      saleMember.innerHTML = memberOptions;
+      actPic.innerHTML = memberOptions;
+      activityPicFilter.innerHTML = `<option value="all">Semua Anggota Tim</option>` + memberOptions;
+      if ([...activityPicFilter.options].some(o => o.value === prevPicFilter)) {
+        activityPicFilter.value = prevPicFilter;
+      }
+    }
+
+    function renderKPIs() {
+      const sales = getShiftFilteredSales();
+      const activities = getShiftFilteredActivities();
+      const auto = getAutoTargets();
+      const totalRevenue = sales.reduce((sum, s) => sum + (s.qty * s.price), 0);
+      const activeTarget = auto.storeDailyTarget;
+
+      const revPct = activeTarget > 0 ? Math.round((totalRevenue / activeTarget) * 100) : 0;
+      document.getElementById('kpiRevenue').textContent = formatRupiah(totalRevenue);
+      document.getElementById('kpiRevenueTarget').textContent = `Target Daily (Gap): ${formatRupiah(activeTarget)}`;
+      document.getElementById('kpiRevenuePct').textContent = `${revPct}%`;
+      document.getElementById('kpiRevenueBar').style.width = `${Math.min(revPct, 100)}%`;
+      const mtdSales = getMtdSales();
+      const mtdTx = new Set(mtdSales.map(s => s.txId || s.id)).size;
+      document.getElementById('kpiRevenueMtd').textContent = `MTD: ${formatRupiah(auto.storeMtdActual)} / ${formatRupiah(auto.storeMonthlyTarget)} (${mtdTx} trx)`;
+
+      const totalUnits = sales.reduce((sum, s) => sum + s.qty, 0);
+      const deviceUnits = sales.filter(s => s.category === 'Device').reduce((sum, s) => sum + s.qty, 0);
+      const otherUnits = totalUnits - deviceUnits;
+      document.getElementById('kpiUnits').textContent = `${totalUnits} Unit`;
+      document.getElementById('kpiUnitsBreakdown').textContent = `${deviceUnits} Device • ${otherUnits} Lainnya`;
+      const txCount = new Set(sales.map(s => s.txId || s.id)).size;
+      document.getElementById('kpiTransactionsCount').textContent = `${txCount} Transaksi (${formatIndoDate(selectedDate)})`;
+
+      const doneActs = activities.filter(a => a.done).length;
+      const totalActs = activities.length;
+      const actPct = totalActs > 0 ? Math.round((doneActs / totalActs) * 100) : 0;
+      document.getElementById('kpiActivities').textContent = `${doneActs} / ${totalActs}`;
+      document.getElementById('kpiActivitiesPct').textContent = `${actPct}%`;
+      document.getElementById('kpiActivitiesBar').style.width = `${actPct}%`;
+
+      const accIotUnits = sales.filter(s => s.category === 'Acc IoT').reduce((sum, s) => sum + s.qty, 0);
+      const boltecUnits = sales.filter(s => s.category === 'Boltec').reduce((sum, s) => sum + s.qty, 0);
+      const arAccPct = deviceUnits > 0 ? Math.round((accIotUnits / deviceUnits) * 100) : 0;
+      const arBoltecPct = deviceUnits > 0 ? Math.round((boltecUnits / deviceUnits) * 100) : 0;
+      document.getElementById('kpiArAccPct').textContent = `${arAccPct}%`;
+      document.getElementById('kpiArAccBar').style.width = `${Math.min(arAccPct, 100)}%`;
+      document.getElementById('kpiArBoltecPct').textContent = `${arBoltecPct}%`;
+      document.getElementById('kpiArBoltecBar').style.width = `${Math.min(arBoltecPct, 100)}%`;
+    }
+
+    function renderCharts() {
+      const team = getShiftFilteredTeam();
+      const sales = getShiftFilteredSales();
+
+      const labels = team.map(m => m.name.split(' ')[0]);
+      const actuals = team.map(m => {
+        const rev = sales.filter(s => s.memberId === m.id).reduce((sum, s) => sum + s.qty * s.price, 0);
+        return Number((rev / 1000000).toFixed(2));
+      });
+      const autoTargets = getAutoTargets();
+      const targets = team.map(m => Number((autoTargets.getMemberDaily(m.id) / 1000000).toFixed(2)));
+
+      const ctx1 = document.getElementById('teamSalesChart').getContext('2d');
+      if (teamChartInstance) teamChartInstance.destroy();
+      teamChartInstance = new Chart(ctx1, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Omzet Aktual (Juta Rp)',
+              data: actuals,
+              backgroundColor: '#e11d48',
+              borderRadius: 6
+            },
+            {
+              label: 'Target (Juta Rp)',
+              data: targets,
+              backgroundColor: '#cbd5e1',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom' }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                callback: val => 'Rp ' + val + 'jt'
+              }
+            }
+          }
+        }
+      });
+
+      const categories = ['Device', 'Acc IoT', 'Indosat', 'XL', 'Telkomsel', 'Boltec', 'CE/TV'];
+      const catValues = categories.map(cat =>
+        sales.filter(s => s.category === cat).reduce((sum, s) => sum + s.qty * s.price, 0)
+      );
+
+      const ctx2 = document.getElementById('categoryChart').getContext('2d');
+      if (categoryChartInstance) categoryChartInstance.destroy();
+      categoryChartInstance = new Chart(ctx2, {
+        type: 'doughnut',
+        data: {
+          labels: categories,
+          datasets: [{
+            data: catValues,
+            backgroundColor: ['#e11d48', '#2563eb', '#f59e0b', '#0284c7', '#dc2626', '#10b981', '#7c3aed'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { position: 'bottom' },
+            tooltip: {
+              callbacks: {
+                label: ctx => `${ctx.label}: ${formatRupiah(ctx.raw)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderOverviewCrewDailyTable() {
+      const team = getShiftFilteredTeam();
+      const daySales = getShiftFilteredSales();
+      const auto = getAutoTargets();
+
+      let sumRev = 0;
+      let sumTarget = 0;
+
+      document.getElementById('overviewCrewDailyBoxes').innerHTML = team.map(member => {
+        const mSales = daySales.filter(s => s.memberId === member.id);
+        const units = mSales.reduce((sum, s) => sum + s.qty, 0);
+        const rev = mSales.reduce((sum, s) => sum + s.qty * s.price, 0);
+        const targetDaily = auto.getMemberDaily(member.id);
+        const pct = targetDaily > 0 ? Math.round((rev / targetDaily) * 100) : 0;
+
+        sumRev += rev;
+        sumTarget += targetDaily;
+
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-slate-900 truncate">${member.name}</span>
+              <span class="text-xs font-bold px-2 py-0.5 rounded-full ${pct >= 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-50 text-rose-700 border border-rose-200'}">${pct}%</span>
+            </div>
+            <div>
+              <div class="text-base font-bold text-slate-900">${formatRupiah(rev)}</div>
+              <div class="text-[11px] text-slate-500 mt-0.5">${units} unit • Target: ${formatRupiah(targetDaily)}</div>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div class="${pct >= 100 ? 'bg-emerald-500' : 'bg-rose-600'} h-2 rounded-full transition-all duration-300" style="width: ${Math.min(pct, 100)}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const sumPct = sumTarget > 0 ? Math.round((sumRev / sumTarget) * 100) : 0;
+      document.getElementById('overviewCrewDailyBadge').textContent = `Total Tim: ${sumPct}%`;
+    }
+
+    function renderOverviewCategoryTable() {
+      const daySales = getShiftFilteredSales();
+      const mtdSales = getMtdSales();
+      const totalDayRev = daySales.reduce((sum, s) => sum + s.qty * s.price, 0);
+
+      const catDefs = [
+        { key: 'Device', label: '1. Device', dot: 'bg-rose-600' },
+        { key: 'Acc IoT', label: '2. Acc IoT', dot: 'bg-blue-600' },
+        { key: 'Indosat', label: '3. Indosat', dot: 'bg-amber-500' },
+        { key: 'XL', label: '4. XL', dot: 'bg-sky-600' },
+        { key: 'Telkomsel', label: '5. Telkomsel', dot: 'bg-red-600' },
+        { key: 'Boltec', label: '6. Boltec', dot: 'bg-emerald-500' },
+        { key: 'CE/TV', label: '7. CE/TV', dot: 'bg-violet-600' }
+      ];
+
+      let sumDayUnits = 0;
+      let sumMtdRev = 0;
+
+      document.getElementById('overviewCategoryBody').innerHTML = catDefs.map(cat => {
+        const catDay = daySales.filter(s => s.category === cat.key);
+        const catMtd = mtdSales.filter(s => s.category === cat.key);
+        const dayUnits = catDay.reduce((sum, s) => sum + s.qty, 0);
+        const dayRev = catDay.reduce((sum, s) => sum + s.qty * s.price, 0);
+        const mtdRev = catMtd.reduce((sum, s) => sum + s.qty * s.price, 0);
+        const sharePct = totalDayRev > 0 ? Math.round((dayRev / totalDayRev) * 100) : 0;
+
+        sumDayUnits += dayUnits;
+        sumMtdRev += mtdRev;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-medium text-slate-800 whitespace-nowrap">
+              <span class="inline-flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full ${cat.dot} shrink-0"></span>
+                <span>${cat.label}</span>
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-right text-slate-700 whitespace-nowrap">${dayUnits} unit</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-900 whitespace-nowrap">${formatRupiah(dayRev)}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600 whitespace-nowrap">${sharePct}%</td>
+            <td class="py-2.5 px-3 text-right font-medium text-slate-700 whitespace-nowrap">${formatRupiah(mtdRev)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('overviewCategoryFoot').innerHTML = `
+        <tr>
+          <td class="py-3 px-3">Total All Kategori</td>
+          <td class="py-3 px-3 text-right">${sumDayUnits} unit</td>
+          <td class="py-3 px-3 text-right text-rose-600">${formatRupiah(totalDayRev)}</td>
+          <td class="py-3 px-3 text-right">${totalDayRev > 0 ? '100%' : '0%'}</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumMtdRev)}</td>
+        </tr>
+      `;
+      document.getElementById('overviewCategoryTotalBadge').textContent = `Total Hari Ini: ${formatRupiah(totalDayRev)}`;
+    }
+
+    function renderOverviewLists() {
+      const activities = getShiftFilteredActivities().slice().sort((a, b) => Number(a.done) - Number(b.done)).slice(0, 5);
+      const actContainer = document.getElementById('overviewActivityList');
+
+      if (activities.length === 0) {
+        actContainer.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">Belum ada aktivitas untuk filter ini.</p>`;
+      } else {
+        actContainer.innerHTML = activities.map(act => {
+          const pic = getMemberById(act.picId);
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-lg border ${act.done ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200 hover:border-rose-300'} transition">
+              <label class="flex items-start gap-3 cursor-pointer flex-1">
+                <input type="checkbox" data-toggle-act="${act.id}" ${act.done ? 'checked' : ''} class="mt-1 h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+                <div>
+                  <div class="text-sm font-medium ${act.done ? 'line-through text-slate-400' : 'text-slate-900'}">${act.title}</div>
+                  <div class="text-xs text-slate-500 mt-0.5">${pic.name} • Target ${act.targetTime}</div>
+                </div>
+              </label>
+              <span class="text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${act.done ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+                ${act.done ? 'Selesai' : act.priority}
+              </span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const recentSales = getShiftFilteredSales().slice().reverse().slice(0, 5);
+      const salesContainer = document.getElementById('overviewSalesList');
+      if (recentSales.length === 0) {
+        salesContainer.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">Belum ada transaksi tercatat.</p>`;
+      } else {
+        salesContainer.innerHTML = recentSales.map(s => {
+          const member = getMemberById(s.memberId);
+          return `
+            <div class="flex items-center justify-between gap-3 p-3 rounded-lg border border-slate-200 bg-white">
+              <div class="min-w-0">
+                <div class="text-sm font-semibold text-slate-900 truncate">${s.product}</div>
+                <div class="text-xs text-slate-500 mt-0.5">${s.time} • ${member.name} • ${s.category}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-bold text-rose-600">${formatRupiah(s.qty * s.price)}</div>
+                <div class="text-xs text-slate-500">${s.qty} unit</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderLeaderboard() {
+      const team = getShiftFilteredTeam();
+      const catFilter = document.getElementById('leaderboardCategoryFilter').value;
+      const mtdSales = getMtdSales().filter(s => catFilter === 'all' || s.category === catFilter);
+
+      const { monthPrefix } = getMonthDateInfo();
+      const monthParts = monthPrefix.split('-');
+      const monthLabel = new Date(Number(monthParts[0]), Number(monthParts[1]) - 1, 1)
+        .toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      const catLabel = catFilter === 'all' ? 'All Kategori' : catFilter;
+      document.getElementById('leaderboardSubtitle').textContent = `Peringkat omzet 1 bulan (${monthLabel}) • ${catLabel}`;
+
+      const auto = getAutoTargets();
+      const catTargets = state.categoryTargets || DEFAULT_DATA.categoryTargets;
+      const monthTarget = catFilter === 'all' ? auto.crewMonthlyTarget : (catTargets[catFilter] || 0);
+
+      const ranked = team.map(m => {
+        const memberSales = mtdSales.filter(s => s.memberId === m.id);
+        const rev = memberSales.reduce((sum, s) => sum + s.qty * s.price, 0);
+        const units = memberSales.reduce((sum, s) => sum + s.qty, 0);
+        const pct = monthTarget > 0 ? Math.round((rev / monthTarget) * 100) : 0;
+        return { ...m, rev, units, monthTarget, pct };
+      }).sort((a, b) => b.rev - a.rev);
+
+      document.getElementById('teamLeaderboard').innerHTML = ranked.map((m, idx) => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-col justify-between gap-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full ${idx === 0 ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'} flex items-center justify-center font-bold text-sm shrink-0">
+                #${idx + 1}
+              </div>
+              <div>
+                <div class="text-sm font-bold text-slate-900">${m.name}</div>
+                <div class="text-xs text-slate-500">${m.role}</div>
+              </div>
+            </div>
+            <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${m.pct >= 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'}">
+              ${m.pct}%
+            </span>
+          </div>
+          <div>
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-semibold text-slate-900">${formatRupiah(m.rev)}</span>
+              <span class="text-slate-500">${m.units} unit terjual</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+              <div class="${m.pct >= 100 ? 'bg-emerald-500' : 'bg-rose-600'} h-2 rounded-full" style="width: ${Math.min(m.pct, 100)}%"></div>
+            </div>
+            <div class="text-[11px] text-slate-500 mt-1">Target 1 Bulan (${catLabel}): ${formatRupiah(m.monthTarget)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderSalesMtdTable() {
+      const mtdSales = getMtdSales();
+      const monthPrefix = selectedDate.slice(0, 7);
+      const monthParts = monthPrefix.split('-');
+      const monthDate = new Date(Number(monthParts[0]), Number(monthParts[1]) - 1, 1);
+      const monthLabel = monthDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      document.getElementById('salesMtdSubtitle').textContent = `Akumulasi omzet toko periode ${monthLabel} (awal bulan s/d tanggal dipilih) beserta gap dan persentase target`;
+
+      const catDefs = [
+        { key: 'Device', label: '1. Device' },
+        { key: 'Acc IoT', label: '2. Acc IoT' },
+        { key: 'Indosat', label: '3. Indosat' },
+        { key: 'XL', label: '4. XL' },
+        { key: 'Telkomsel', label: '5. Telkomsel' },
+        { key: 'Boltec', label: '6. Boltec' },
+        { key: 'CE/TV', label: '7. CE/TV' }
+      ];
+      const catTargets = state.categoryTargets || DEFAULT_DATA.categoryTargets;
+      const crewCount = Math.max(1, state.team.length);
+
+      let totalUnits = 0;
+      let totalTarget = 0;
+      let totalActual = 0;
+
+      document.getElementById('salesMtdBody').innerHTML = catDefs.map(cat => {
+        const catSales = mtdSales.filter(s => s.category === cat.key);
+        const units = catSales.reduce((sum, s) => sum + s.qty, 0);
+        const actual = catSales.reduce((sum, s) => sum + s.qty * s.price, 0);
+        const target = (catTargets[cat.key] || 0) * crewCount;
+        const gap = actual - target;
+        const pct = target > 0 ? Math.round((actual / target) * 100) : 0;
+
+        totalUnits += units;
+        totalTarget += target;
+        totalActual += actual;
+
+        const gapText = gap >= 0 ? `+${formatRupiah(gap)}` : `-${formatRupiah(Math.abs(gap))}`;
+        const gapCls = gap >= 0 ? 'text-emerald-600' : 'text-rose-600';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-medium text-slate-800 whitespace-nowrap">${cat.label}</td>
+            <td class="py-2.5 px-3 text-right text-slate-700 whitespace-nowrap">${units} unit</td>
+            <td class="py-2.5 px-3 text-right text-slate-600 whitespace-nowrap">${formatRupiah(target)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-900 whitespace-nowrap">${formatRupiah(actual)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold ${gapCls} whitespace-nowrap">${gapText}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-2">
+                <div class="w-16 bg-slate-200 rounded-full h-1.5 overflow-hidden hidden sm:block">
+                  <div class="${pct >= 100 ? 'bg-emerald-500' : 'bg-rose-600'} h-1.5 rounded-full" style="width: ${Math.min(pct, 100)}%"></div>
+                </div>
+                <span class="text-xs font-bold ${pct >= 100 ? 'text-emerald-600' : 'text-slate-700'}">${pct}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const totalGap = totalActual - totalTarget;
+      const totalPct = totalTarget > 0 ? Math.round((totalActual / totalTarget) * 100) : 0;
+      const totalGapText = totalGap >= 0 ? `+${formatRupiah(totalGap)}` : `-${formatRupiah(Math.abs(totalGap))}`;
+      const totalGapCls = totalGap >= 0 ? 'text-emerald-600' : 'text-rose-600';
+
+      document.getElementById('salesMtdFoot').innerHTML = `
+        <tr>
+          <td class="py-3 px-3">Total All Kategori</td>
+          <td class="py-3 px-3 text-right">${totalUnits} unit</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(totalTarget)}</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(totalActual)}</td>
+          <td class="py-3 px-3 text-right ${totalGapCls}">${totalGapText}</td>
+          <td class="py-3 px-3 text-right text-rose-600">${totalPct}%</td>
+        </tr>
+      `;
+      document.getElementById('salesMtdBadge').textContent = `Pencapaian: ${totalPct}%`;
+    }
+
+    function renderSalesPersonCategoryTable() {
+      const sourceSales = matrixPeriod === 'day' ? getShiftFilteredSales() : getMtdSales();
+      const catKeys = ['Device', 'Acc IoT', 'Indosat', 'XL', 'Telkomsel', 'Boltec', 'CE/TV'];
+      const colTotals = Object.fromEntries(catKeys.map(k => [k, 0]));
+      let grandTotal = 0;
+
+      document.getElementById('salesPersonCatBody').innerHTML = state.team.map(member => {
+        const memberSales = sourceSales.filter(s => s.memberId === member.id);
+        let rowTotal = 0;
+
+        const cells = catKeys.map(cat => {
+          const catItems = memberSales.filter(s => s.category === cat);
+          const rev = catItems.reduce((sum, s) => sum + s.qty * s.price, 0);
+          const units = catItems.reduce((sum, s) => sum + s.qty, 0);
+          rowTotal += rev;
+          colTotals[cat] += rev;
+          return `
+            <td class="py-2.5 px-3 text-right whitespace-nowrap ${rev > 0 ? 'font-medium text-slate-900' : 'text-slate-400'}">
+              ${formatRupiah(rev)}${units > 0 ? ` <span class="text-[11px] text-slate-500">(${units})</span>` : ''}
+            </td>
+          `;
+        }).join('');
+
+        grandTotal += rowTotal;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-semibold text-slate-900 whitespace-nowrap">${member.name}</td>
+            ${cells}
+            <td class="py-2.5 px-3 text-right font-bold text-rose-600 whitespace-nowrap">${formatRupiah(rowTotal)}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('salesPersonCatFoot').innerHTML = `
+        <tr>
+          <td class="py-3 px-3 whitespace-nowrap">Total All Sales</td>
+          ${catKeys.map(cat => `<td class="py-3 px-3 text-right whitespace-nowrap">${formatRupiah(colTotals[cat])}</td>`).join('')}
+          <td class="py-3 px-3 text-right text-rose-600 whitespace-nowrap">${formatRupiah(grandTotal)}</td>
+        </tr>
+      `;
+    }
+
+    function setMatrixPeriod(period) {
+      matrixPeriod = period;
+      const btnDay = document.getElementById('btnMatrixDay');
+      const btnMtd = document.getElementById('btnMatrixMtd');
+      if (period === 'day') {
+        btnDay.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        btnMtd.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        btnMtd.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        btnDay.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      }
+      renderSalesPersonCategoryTable();
+    }
+
+    function renderSalesTable() {
+      const search = document.getElementById('salesSearchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('salesCategoryFilter').value;
+
+      const filtered = getShiftFilteredSales().filter(s => {
+        const member = getMemberById(s.memberId);
+        const matchCat = cat === 'all' || s.category === cat;
+        const matchSearch = !search || s.product.toLowerCase().includes(search) || member.name.toLowerCase().includes(search);
+        return matchCat && matchSearch;
+      }).slice().reverse();
+
+      const tbody = document.getElementById('salesTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-6 text-center text-sm text-slate-500">Tidak ada transaksi yang cocok dengan filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(s => {
+        const member = getMemberById(s.memberId);
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-3 px-3 text-slate-600 whitespace-nowrap">${s.time}</td>
+            <td class="py-3 px-3 font-medium text-slate-900 whitespace-nowrap">${member.name}</td>
+            <td class="py-3 px-3 text-slate-900">${s.product}</td>
+            <td class="py-3 px-3 whitespace-nowrap">
+              <span class="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">${s.category}</span>
+            </td>
+            <td class="py-3 px-3 text-right text-slate-900">${s.qty}</td>
+            <td class="py-3 px-3 text-right font-semibold text-slate-900 whitespace-nowrap">${formatRupiah(s.qty * s.price)}</td>
+            <td class="py-3 px-3 text-center">
+              <button type="button" data-delete-sale="${s.id}" class="text-slate-400 hover:text-rose-600 p-1 rounded" title="Hapus transaksi">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderActivitiesFull() {
+      const statusFilter = document.getElementById('activityStatusFilter').value;
+      const picFilter = document.getElementById('activityPicFilter').value;
+
+      const filtered = getShiftFilteredActivities().filter(a => {
+        const matchStatus = statusFilter === 'all' || (statusFilter === 'done' ? a.done : !a.done);
+        const matchPic = picFilter === 'all' || a.picId === picFilter;
+        return matchStatus && matchPic;
+      });
+
+      const container = document.getElementById('activitiesFullList');
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 py-6 text-center">Tidak ada aktivitas sesuai filter.</p>`;
+        return;
+      }
+
+      if (statusFilter === 'pending') {
+        const teamList = getShiftFilteredTeam().filter(m => picFilter === 'all' || m.id === picFilter);
+        const groupedCards = teamList.map(member => {
+          const memberActs = filtered.filter(a => a.picId === member.id);
+          if (memberActs.length === 0) return '';
+          return `
+            <div class="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-3">
+              <div class="flex items-center justify-between gap-2 pb-2 border-b border-slate-200">
+                <div>
+                  <div class="text-sm font-bold text-slate-900">${member.name}</div>
+                  <div class="text-xs text-slate-500">${member.role}</div>
+                </div>
+                <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
+                  ${memberActs.length} belum selesai
+                </span>
+              </div>
+              <div class="space-y-2">
+                ${memberActs.map(act => `
+                  <label class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-white border border-slate-200 hover:border-rose-300 cursor-pointer transition">
+                    <span class="flex items-center gap-2.5 min-w-0">
+                      <input type="checkbox" data-toggle-act="${act.id}" class="h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 shrink-0" />
+                      <span class="text-sm font-medium text-slate-800 truncate">${act.title}</span>
+                    </span>
+                    <span class="text-xs text-slate-500 shrink-0">${act.targetTime}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }).filter(Boolean);
+
+        container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-4">${groupedCards.join('')}</div>`;
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = filtered.map(act => {
+        const pic = getMemberById(act.picId);
+        const priorityColor = act.priority === 'Tinggi'
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : act.priority === 'Sedang'
+          ? 'bg-amber-50 text-amber-700 border-amber-200'
+          : 'bg-slate-100 text-slate-700 border-slate-200';
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl border ${act.done ? 'bg-slate-50 border-slate-200' : 'bg-white border-slate-200'}">
+            <label class="flex items-start gap-3 cursor-pointer flex-1">
+              <input type="checkbox" data-toggle-act="${act.id}" ${act.done ? 'checked' : ''} class="mt-1 h-4 w-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+              <div>
+                <div class="text-sm font-semibold ${act.done ? 'line-through text-slate-400' : 'text-slate-900'}">${act.title}</div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-1">
+                  <span>PIC: <strong class="text-slate-700">${pic.name}</strong></span>
+                  <span>•</span>
+                  <span>${act.category}</span>
+                  <span>•</span>
+                  <span>Target: ${act.targetTime}</span>
+                  ${act.done && act.completedAt ? `<span>• Selesai pukul ${act.completedAt}</span>` : ''}
+                </div>
+              </div>
+            </label>
+            <div class="flex items-center gap-2 self-end sm:self-center">
+              <span class="text-xs px-2.5 py-1 rounded-full font-medium border ${act.done ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : priorityColor}">
+                ${act.done ? 'Selesai' : act.priority}
+              </span>
+              <button type="button" data-delete-act="${act.id}" class="text-slate-400 hover:text-rose-600 p-1 rounded" title="Hapus aktivitas">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderSettingsTab() {
+      const autoSet = getAutoTargets();
+      document.getElementById('inputStoreName').value = state.storeName;
+      document.getElementById('inputLeaderPin').value = state.leaderPin || '1234';
+      document.getElementById('inputSyncUrl').value = state.syncUrl || '';
+      document.getElementById('inputStoreTarget').value = autoSet.storeDailyTarget;
+      document.getElementById('inputStoreTarget').readOnly = true;
+
+      document.getElementById('memberTargetsContainer').innerHTML = state.team.map(m => {
+        const mDaily = autoSet.getMemberDaily(m.id);
+        const mGap = Math.max(0, autoSet.crewMonthlyTarget - autoSet.getMemberMtdActual(m.id));
+        return `
+          <div class="flex items-center justify-between gap-3 p-2.5 rounded-lg bg-slate-50 border border-slate-200">
+            <div class="min-w-0">
+              <div class="text-sm font-medium text-slate-800 truncate">${m.name}</div>
+              <div class="text-xs text-slate-500">Gap All Kategori: ${formatRupiah(mGap)} ÷ ${autoSet.remainingDays} hari</div>
+            </div>
+            <span class="text-sm font-bold text-rose-600 shrink-0">${formatRupiah(mDaily)}/hari</span>
+          </div>
+        `;
+      }).join('');
+
+      const catDefs = [
+        { key: 'Device', label: '1. Device' },
+        { key: 'Acc IoT', label: '2. Acc IoT' },
+        { key: 'Indosat', label: '3. Indosat' },
+        { key: 'XL', label: '4. XL' },
+        { key: 'Telkomsel', label: '5. Telkomsel' },
+        { key: 'Boltec', label: '6. Boltec' },
+        { key: 'CE/TV', label: '7. CE/TV' }
+      ];
+      const catTargets = state.categoryTargets || DEFAULT_DATA.categoryTargets;
+      document.getElementById('categoryTargetsContainer').innerHTML = catDefs.map(c => `
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-sm font-medium text-slate-800">${c.label}</span>
+          <input type="number" min="0" step="500000" data-cat-target="${c.key}" value="${catTargets[c.key] || 0}" class="w-40 text-sm border border-slate-300 rounded-lg px-3 py-1.5 text-right focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+      `).join('');
+
+      const daySales = state.sales.filter(s => (s.date || selectedDate) === selectedDate);
+      const dayActs = state.activities.filter(a => (a.date || selectedDate) === selectedDate);
+      const monthPrefix = selectedDate.slice(0, 7);
+      const mtdTotalRev = state.sales
+        .filter(s => (s.date || selectedDate).slice(0, 7) === monthPrefix)
+        .reduce((sum, s) => sum + s.qty * s.price, 0);
+
+      const totalRev = daySales.reduce((sum, s) => sum + s.qty * s.price, 0);
+      const totalUnits = daySales.reduce((sum, s) => sum + s.qty, 0);
+      const dayTx = new Set(daySales.map(s => s.txId || s.id)).size;
+      const pct = autoSet.storeDailyTarget > 0 ? Math.round((totalRev / autoSet.storeDailyTarget) * 100) : 0;
+      const doneActs = dayActs.filter(a => a.done).length;
+
+      const topSales = state.team.map(m => ({
+        name: m.name,
+        rev: daySales.filter(s => s.memberId === m.id).reduce((sum, s) => sum + s.qty * s.price, 0)
+      })).sort((a, b) => b.rev - a.rev);
+
+      const report = [
+        `*LAPORAN HARIAN TOKO — ${state.storeName.toUpperCase()}*`,
+        `Tanggal: ${formatIndoDate(selectedDate)}`,
+        ``,
+        `Omzet Hari Ini: ${formatRupiah(totalRev)} (${pct}% dari target daily ${formatRupiah(autoSet.storeDailyTarget)})`,
+        `Akumulasi Bulan Ini (MTD): ${formatRupiah(mtdTotalRev)}`,
+        `Total Unit Terjual: ${totalUnits} unit (${dayTx} transaksi)`,
+        `SOP & Aktivitas Tim: ${doneActs}/${dayActs.length} selesai`,
+        ``,
+        `*Performa Tim:*`,
+        ...topSales.map((m, i) => `${i + 1}. ${m.name}: ${formatRupiah(m.rev)}`)
+      ].join('\n');
+
+      document.getElementById('waReportPreview').textContent = report;
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        if (btn.dataset.tab === tabId) {
+          btn.classList.remove('tab-inactive');
+          btn.classList.add('tab-active');
+        } else {
+          btn.classList.remove('tab-active');
+          btn.classList.add('tab-inactive');
+        }
+      });
+      if (tabId === 'overview') {
+        renderCharts();
+      }
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    // Event Listeners
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-goto-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.gotoTab));
+    });
+
+    
+    document.getElementById('dateFilter').addEventListener('change', e => {
+      if (e.target.value) {
+        selectedDate = e.target.value;
+        renderAll();
+      }
+    });
+    document.getElementById('salesSearchInput').addEventListener('input', renderSalesTable);
+    document.getElementById('leaderboardCategoryFilter').addEventListener('change', renderLeaderboard);
+    document.getElementById('salesCategoryFilter').addEventListener('change', renderSalesTable);
+    document.getElementById('activityStatusFilter').addEventListener('change', renderActivitiesFull);
+    document.getElementById('activityPicFilter').addEventListener('change', renderActivitiesFull);
+
+    document.getElementById('btnOpenSaleModal').addEventListener('click', () => {
+      resetSaleModalRows();
+      openModal('saleModal');
+    });
+    document.getElementById('btnOpenActivityModal').addEventListener('click', () => openModal('activityModal'));
+
+    document.querySelectorAll('.close-modal').forEach(btn => {
+      btn.addEventListener('click', () => closeModal(btn.dataset.modal));
+    });
+
+    // Event delegation for activity checkboxes & delete buttons
+    document.addEventListener('change', e => {
+      const actId = e.target.getAttribute('data-toggle-act');
+      if (actId) {
+        const act = state.activities.find(a => a.id === actId);
+        if (act) {
+          act.done = e.target.checked;
+          const now = new Date();
+          act.completedAt = act.done ? now.toTimeString().slice(0, 5) : null;
+          saveState();
+          renderAll();
+          showToast(act.done ? 'Aktivitas ditandai selesai' : 'Status aktivitas dikembalikan');
+        }
+      }
+    });
+
+    document.addEventListener('click', e => {
+      const delSaleBtn = e.target.closest('[data-delete-sale]');
+      if (delSaleBtn) {
+        const id = delSaleBtn.getAttribute('data-delete-sale');
+        state.sales = state.sales.filter(s => s.id !== id);
+        saveState();
+        renderAll();
+        showToast('Transaksi dihapus');
+        return;
+      }
+
+      const delActBtn = e.target.closest('[data-delete-act]');
+      if (delActBtn) {
+        const id = delActBtn.getAttribute('data-delete-act');
+        state.activities = state.activities.filter(a => a.id !== id);
+        saveState();
+        renderAll();
+        showToast('Aktivitas dihapus');
+      }
+    });
+
+    function createSaleItemRowHtml(index, showRemove) {
+      return `
+        <div class="sale-item-row p-3 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2.5" data-row-index="${index}">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-700">Item #${index + 1}</span>
+            ${showRemove ? `<button type="button" class="remove-sale-item text-xs font-medium text-rose-600 hover:text-rose-700">Hapus</button>` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Produk / Tipe</label>
+              <input type="text" required placeholder="Contoh: iPhone 16 Pro / Kabel Data" class="sale-item-product w-full text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kategori</label>
+              <select required class="sale-item-category w-full text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500">
+                <option value="Device">1. Device</option>
+                <option value="Acc IoT">2. Acc IoT</option>
+                <option value="Indosat">3. Indosat</option>
+                <option value="XL">4. XL</option>
+                <option value="Telkomsel">5. Telkomsel</option>
+                <option value="Boltec">6. Boltec</option>
+                <option value="CE/TV">7. CE/TV</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Qty</label>
+              <input type="number" min="1" value="1" required class="sale-item-qty w-full text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Harga Satuan (Rp)</label>
+              <input type="number" min="0" step="1000" required placeholder="5000000" class="sale-item-price w-full text-sm border border-slate-300 rounded-lg px-3 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-rose-500" />
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function refreshSaleRowLabels() {
+      const container = document.getElementById('saleItemsContainer');
+      const rows = [...container.querySelectorAll('.sale-item-row')];
+      document.getElementById('saleItemCountLabel').textContent = rows.length;
+      const addBtn = document.getElementById('btnAddSaleItem');
+      addBtn.classList.toggle('hidden', rows.length >= 4);
+      rows.forEach((row, idx) => {
+        const titleEl = row.querySelector('span');
+        if (titleEl) titleEl.textContent = `Item #${idx + 1}`;
+      });
+      updateSaleModalTotal();
+    }
+
+    function updateSaleModalTotal() {
+      const rows = document.querySelectorAll('#saleItemsContainer .sale-item-row');
+      let total = 0;
+      rows.forEach(row => {
+        const qty = Math.max(0, parseInt(row.querySelector('.sale-item-qty').value, 10) || 0);
+        const price = Math.max(0, parseInt(row.querySelector('.sale-item-price').value, 10) || 0);
+        total += qty * price;
+      });
+      document.getElementById('saleModalTotal').textContent = formatRupiah(total);
+    }
+
+    function resetSaleModalRows() {
+      const container = document.getElementById('saleItemsContainer');
+      container.innerHTML = createSaleItemRowHtml(0, false);
+      refreshSaleRowLabels();
+    }
+
+    document.getElementById('btnAddSaleItem').addEventListener('click', () => {
+      const container = document.getElementById('saleItemsContainer');
+      const count = container.querySelectorAll('.sale-item-row').length;
+      if (count >= 4) return;
+      container.insertAdjacentHTML('beforeend', createSaleItemRowHtml(count, true));
+      refreshSaleRowLabels();
+    });
+
+    document.getElementById('saleItemsContainer').addEventListener('input', e => {
+      if (e.target.classList.contains('sale-item-qty') || e.target.classList.contains('sale-item-price')) {
+        updateSaleModalTotal();
+      }
+    });
+
+    document.getElementById('saleItemsContainer').addEventListener('click', e => {
+      const removeBtn = e.target.closest('.remove-sale-item');
+      if (removeBtn) {
+        const row = removeBtn.closest('.sale-item-row');
+        if (row) {
+          row.remove();
+          refreshSaleRowLabels();
+        }
+      }
+    });
+
+    document.getElementById('saleForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const now = new Date();
+      const txId = 'tx' + Date.now();
+      const timeStr = now.toTimeString().slice(0, 5);
+      const memberId = document.getElementById('saleMember').value;
+
+      const rows = [...document.querySelectorAll('#saleItemsContainer .sale-item-row')];
+      rows.forEach((row, idx) => {
+        const product = row.querySelector('.sale-item-product').value.trim();
+        const category = row.querySelector('.sale-item-category').value;
+        const qty = Math.max(1, parseInt(row.querySelector('.sale-item-qty').value, 10) || 1);
+        const price = Math.max(0, parseInt(row.querySelector('.sale-item-price').value, 10) || 0);
+        if (product) {
+          state.sales.push({
+            id: 's' + Date.now() + '_' + idx,
+            txId,
+            date: selectedDate,
+            time: timeStr,
+            memberId,
+            product,
+            category,
+            qty,
+            price
+          });
+        }
+      });
+
+      saveState();
+      closeModal('saleModal');
+      e.target.reset();
+      resetSaleModalRows();
+      renderAll();
+      showToast(`${rows.length} item penjualan berhasil dicatat`);
+    });
+
+    document.getElementById('activityForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const newAct = {
+        id: 'a' + Date.now(),
+        date: selectedDate,
+        title: document.getElementById('actTitle').value.trim(),
+        picId: document.getElementById('actPic').value,
+        category: document.getElementById('actCategory').value,
+        priority: document.getElementById('actPriority').value,
+        targetTime: document.getElementById('actTime').value || '15:00',
+        done: false,
+        completedAt: null
+      };
+      state.activities.unshift(newAct);
+      saveState();
+      closeModal('activityModal');
+      e.target.reset();
+      renderAll();
+      showToast('Aktivitas baru ditambahkan');
+    });
+
+    document.getElementById('btnSaveTargets').addEventListener('click', () => {
+      const storeName = document.getElementById('inputStoreName').value.trim();
+      const storeTarget = parseInt(document.getElementById('inputStoreTarget').value, 10);
+      if (storeName) state.storeName = storeName;
+      if (!isNaN(storeTarget) && storeTarget > 0) state.storeTarget = storeTarget;
+
+      document.querySelectorAll('[data-member-target]').forEach(inp => {
+        const m = state.team.find(t => t.id === inp.getAttribute('data-member-target'));
+        const val = parseInt(inp.value, 10);
+        if (m && !isNaN(val) && val >= 0) m.target = val;
+      });
+
+      if (!state.categoryTargets) state.categoryTargets = {};
+      document.querySelectorAll('[data-cat-target]').forEach(inp => {
+        const key = inp.getAttribute('data-cat-target');
+        const val = parseInt(inp.value, 10);
+        if (key && !isNaN(val) && val >= 0) state.categoryTargets[key] = val;
+      });
+
+      saveState();
+      renderAll();
+      showToast('Pengaturan target berhasil disimpan');
+    });
+
+    document.getElementById('btnCopyWaReport').addEventListener('click', () => {
+      const text = document.getElementById('waReportPreview').textContent;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast('Rekap WhatsApp disalin ke clipboard');
+        }).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    });
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Rekap WhatsApp disalin ke clipboard');
+      } catch (err) {
+        showToast('Gagal menyalin teks');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadExcelCsv(filename, header, rows) {
+      const xlsName = filename.replace(/\.csv$/i, '.xls');
+      const esc = v => String(v ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+      const theadHtml = '<tr>' + header.map(h =>
+        `<th style="background-color:#f1f5f9;font-weight:bold;border:1px solid #cbd5e1;padding:6px 10px;text-align:left;">${esc(h)}</th>`
+      ).join('') + '</tr>';
+
+      const tbodyHtml = rows.map(row =>
+        '<tr>' + row.map(cell => {
+          const isNum = typeof cell === 'number';
+          return `<td style="border:1px solid #cbd5e1;padding:5px 10px;${isNum ? 'text-align:right;' : ''}">${esc(cell)}</td>`;
+        }).join('') + '</tr>'
+      ).join('');
+
+      const htmlDoc = [
+        '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">',
+        '<head><meta charset="UTF-8"><style>table{border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:11pt;}</style></head>',
+        `<body><table><thead>${theadHtml}</thead><tbody>${tbodyHtml}</tbody></table></body></html>`
+      ].join('');
+
+      const blob = new Blob(['\uFEFF' + htmlDoc], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = xlsName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`File ${xlsName} berhasil diunduh`);
+    }
+
+    document.getElementById('btnExportLeaderboard').addEventListener('click', () => {
+      const auto = getAutoTargets();
+      const catFilter = document.getElementById('leaderboardCategoryFilter').value;
+      const catTargets = state.categoryTargets || DEFAULT_DATA.categoryTargets;
+      const monthTarget = catFilter === 'all' ? auto.crewMonthlyTarget : (catTargets[catFilter] || 0);
+      const mtdSales = getMtdSales().filter(s => catFilter === 'all' || s.category === catFilter);
+      const monthPrefix = selectedDate.slice(0, 7);
+
+      const ranked = state.team.map(m => {
+        const ms = mtdSales.filter(s => s.memberId === m.id);
+        const rev = ms.reduce((sum, s) => sum + s.qty * s.price, 0);
+        const units = ms.reduce((sum, s) => sum + s.qty, 0);
+        const pct = monthTarget > 0 ? Math.round((rev / monthTarget) * 100) : 0;
+        return { ...m, rev, units, monthTarget, pct };
+      }).sort((a, b) => b.rev - a.rev);
+
+      const catLabel = catFilter === 'all' ? 'All Kategori' : catFilter;
+      const header = ['Peringkat', 'Nama Sales', 'Bulan', 'Kategori', 'Omzet 1 Bulan (Rp)', 'Unit Terjual', 'Target 1 Bulan (Rp)', 'Pencapaian (%)'];
+      const rows = ranked.map((m, i) => [i + 1, m.name, monthPrefix, catLabel, m.rev, m.units, m.monthTarget, m.pct + '%']);
+      downloadExcelCsv(`erafone-leaderboard-${monthPrefix}-${catFilter}.csv`, header, rows);
+    });
+
+    document.getElementById('btnExportMtdCat').addEventListener('click', () => {
+      const mtdSales = getMtdSales();
+      const monthPrefix = selectedDate.slice(0, 7);
+      const catDefs = [
+        { key: 'Device', label: '1. Device' },
+        { key: 'Acc IoT', label: '2. Acc IoT' },
+        { key: 'Indosat', label: '3. Indosat' },
+        { key: 'XL', label: '4. XL' },
+        { key: 'Telkomsel', label: '5. Telkomsel' },
+        { key: 'Boltec', label: '6. Boltec' },
+        { key: 'CE/TV', label: '7. CE/TV' }
+      ];
+      const catTargets = state.categoryTargets || DEFAULT_DATA.categoryTargets;
+      const crewCount = Math.max(1, state.team.length);
+      let sumUnits = 0, sumTarget = 0, sumActual = 0;
+
+      const rows = catDefs.map(cat => {
+        const cs = mtdSales.filter(s => s.category === cat.key);
+        const units = cs.reduce((sum, s) => sum + s.qty, 0);
+        const actual = cs.reduce((sum, s) => sum + s.qty * s.price, 0);
+        const target = (catTargets[cat.key] || 0) * crewCount;
+        const gap = actual - target;
+        const pct = target > 0 ? Math.round((actual / target) * 100) : 0;
+        sumUnits += units;
+        sumTarget += target;
+        sumActual += actual;
+        return [cat.label, units, target, actual, gap, pct + '%'];
+      });
+
+      const sumGap = sumActual - sumTarget;
+      const sumPct = sumTarget > 0 ? Math.round((sumActual / sumTarget) * 100) : 0;
+      rows.push(['Total All Kategori', sumUnits, sumTarget, sumActual, sumGap, sumPct + '%']);
+
+      const header = ['Kategori', 'Unit MTD', 'Target MTD (Rp)', 'Aktual MTD (Rp)', 'Gap Target (Rp)', 'Persentase'];
+      downloadExcelCsv(`erafone-mtd-kategori-${monthPrefix}.csv`, header, rows);
+    });
+
+    document.getElementById('btnExportSalesMatrix').addEventListener('click', () => {
+      const sourceSales = matrixPeriod === 'day' ? getShiftFilteredSales() : getMtdSales();
+      const catKeys = ['Device', 'Acc IoT', 'Indosat', 'XL', 'Telkomsel', 'Boltec', 'CE/TV'];
+      const colTotals = Object.fromEntries(catKeys.map(k => [k, 0]));
+      let grandTotal = 0;
+
+      const rows = state.team.map(m => {
+        const ms = sourceSales.filter(s => s.memberId === m.id);
+        let rowTotal = 0;
+        const catVals = catKeys.map(cat => {
+          const rev = ms.filter(s => s.category === cat).reduce((sum, s) => sum + s.qty * s.price, 0);
+          rowTotal += rev;
+          colTotals[cat] += rev;
+          return rev;
+        });
+        grandTotal += rowTotal;
+        return [m.name, matrixPeriod === 'day' ? selectedDate : selectedDate.slice(0, 7), ...catVals, rowTotal];
+      });
+      rows.push(['Total All Sales', matrixPeriod === 'day' ? 'Hari Ini' : 'MTD Bulan Ini', ...catKeys.map(c => colTotals[c]), grandTotal]);
+
+      const header = ['Sales Person', 'Periode', ...catKeys, 'Total (Rp)'];
+      const suffix = matrixPeriod === 'day' ? selectedDate : selectedDate.slice(0, 7);
+      downloadExcelCsv(`erafone-sales-per-kategori-${suffix}.csv`, header, rows);
+    });
+
+    document.getElementById('btnExportSalesLog').addEventListener('click', () => {
+      const search = document.getElementById('salesSearchInput').value.trim().toLowerCase();
+      const cat = document.getElementById('salesCategoryFilter').value;
+      const filtered = getShiftFilteredSales().filter(s => {
+        const member = getMemberById(s.memberId);
+        const matchCat = cat === 'all' || s.category === cat;
+        const matchSearch = !search || s.product.toLowerCase().includes(search) || member.name.toLowerCase().includes(search);
+        return matchCat && matchSearch;
+      });
+      const header = ['Tanggal', 'Waktu', 'Sales', 'Produk', 'Kategori', 'Qty', 'Harga Satuan (Rp)', 'Total (Rp)'];
+      const rows = filtered.map(s => {
+        const m = getMemberById(s.memberId);
+        return [s.date || selectedDate, s.time, m.name, s.product, s.category, s.qty, s.price, s.qty * s.price];
+      });
+      downloadExcelCsv(`erafone-log-transaksi-${selectedDate}.csv`, header, rows);
+    });
+
+    document.getElementById('btnExportCsv').addEventListener('click', () => {
+      const header = ['Tanggal', 'Waktu', 'Sales', 'Produk', 'Kategori', 'Qty', 'Harga Satuan', 'Total'];
+      const rows = state.sales.map(s => {
+        const m = getMemberById(s.memberId);
+        return [s.date || selectedDate, s.time, m.name, `"${s.product.replace(/"/g, '""')}"`, s.category, s.qty, s.price, s.qty * s.price].join(',');
+      });
+      const csvContent = [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'erafone-sales-harian.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh');
+    });
+
+    document.getElementById('btnResetDemo').addEventListener('click', () => {
+      state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      saveState();
+      renderAll();
+      showToast('Data dikembalikan ke kondisi awal');
+    });
+
+    function setAppMode(mode) {
+      appMode = mode;
+      const isCrew = mode === 'crew';
+      const btnLeader = document.getElementById('btnModeLeader');
+      const btnCrew = document.getElementById('btnModeCrew');
+      const roleBadge = document.getElementById('roleBadge');
+
+      document.getElementById('leaderControls').classList.toggle('hidden', isCrew);
+      document.getElementById('leaderNav').classList.toggle('hidden', isCrew);
+      document.getElementById('crewModeView').classList.toggle('hidden', !isCrew);
+
+      if (isCrew) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        btnCrew.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-rose-600 text-white shadow-sm transition';
+        btnLeader.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        roleBadge.textContent = 'Mode Crew';
+        roleBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200';
+        renderCrewMode();
+      } else {
+        switchTab(activeTab);
+        btnLeader.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        btnCrew.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        roleBadge.textContent = 'Store Leader';
+        roleBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200';
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCrewMode() {
+      if (!state.team.some(m => m.id === activeCrewId) && state.team.length > 0) {
+        activeCrewId = state.team[0].id;
+      }
+
+      const dayActs = state.activities.filter(a => (a.date || selectedDate) === selectedDate);
+      const selectorGrid = document.getElementById('crewSelectorGrid');
+      selectorGrid.innerHTML = state.team.map(m => {
+        const myActs = dayActs.filter(a => a.picId === m.id);
+        const myDone = myActs.filter(a => a.done).length;
+        const isSelected = m.id === activeCrewId;
+        return `
+          <button type="button" data-select-crew="${m.id}" class="text-left p-3 rounded-xl border transition ${isSelected ? 'border-rose-500 bg-rose-50/70 ring-2 ring-rose-500/20' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-sm font-bold text-slate-900 truncate">${m.name}</span>
+              <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full ${myDone === myActs.length && myActs.length > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-700'}">${myDone}/${myActs.length}</span>
+            </div>
+            <div class="text-xs text-slate-500 mt-1">${m.role}</div>
+          </button>
+        `;
+      }).join('');
+
+      const crew = getMemberById(activeCrewId);
+      const monthPrefix = selectedDate.slice(0, 7);
+      const crewSales = state.sales.filter(s => s.memberId === activeCrewId && (s.date || selectedDate) === selectedDate);
+      const crewMtdRev = state.sales
+        .filter(s => s.memberId === activeCrewId && (s.date || selectedDate).slice(0, 7) === monthPrefix)
+        .reduce((sum, s) => sum + s.qty * s.price, 0);
+      const crewActs = dayActs.filter(a => a.picId === activeCrewId);
+      const crewRev = crewSales.reduce((sum, s) => sum + s.qty * s.price, 0);
+      const crewUnits = crewSales.reduce((sum, s) => sum + s.qty, 0);
+      const crewDone = crewActs.filter(a => a.done).length;
+      const autoCrew = getAutoTargets();
+      const crewDailyAuto = autoCrew.getMemberDaily(activeCrewId);
+      const crewPct = crewDailyAuto > 0 ? Math.round((crewRev / crewDailyAuto) * 100) : 0;
+
+      document.getElementById('crewSelectedName').textContent = crew.name;
+      
+      document.getElementById('crewSelectedRole').textContent = crew.role;
+      document.getElementById('crewPersonalRev').textContent = formatRupiah(crewRev);
+      document.getElementById('crewPersonalPct').textContent = `(${crewPct}% dari target)`;
+      document.getElementById('crewPersonalMtd').textContent = `MTD Bulan Ini: ${formatRupiah(crewMtdRev)}`;
+      document.getElementById('crewPersonalUnits').textContent = `${crewUnits} Unit`;
+      document.getElementById('crewPersonalSop').textContent = `${crewDone} / ${crewActs.length}`;
+
+      const checklistEl = document.getElementById('crewChecklist');
+      if (crewActs.length === 0) {
+        checklistEl.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">Belum ada tugas SOP yang ditugaskan ke ${crew.name}.</p>`;
+      } else {
+        checklistEl.innerHTML = crewActs.map(act => `
+          <label class="flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition ${act.done ? 'bg-emerald-50/50 border-emerald-200' : 'bg-white border-slate-200 hover:border-rose-300'}">
+            <input type="checkbox" data-toggle-act="${act.id}" ${act.done ? 'checked' : ''} class="mt-0.5 h-5 w-5 rounded border-slate-300 text-rose-600 focus:ring-rose-500" />
+            <div class="flex-1 min-w-0">
+              <div class="text-sm font-semibold ${act.done ? 'line-through text-slate-400' : 'text-slate-900'}">${act.title}</div>
+              <div class="text-xs text-slate-500 mt-1">${act.category} • Target ${act.targetTime}${act.done && act.completedAt ? ' • Selesai ' + act.completedAt : ''}</div>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded-full font-medium shrink-0 ${act.done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-50 text-amber-700'}">
+              ${act.done ? 'Selesai' : act.priority}
+            </span>
+          </label>
+        `).join('');
+      }
+
+      const salesListEl = document.getElementById('crewSalesList');
+      if (crewSales.length === 0) {
+        salesListEl.innerHTML = `<p class="text-sm text-slate-500 py-4 text-center">Belum ada transaksi tercatat atas nama ${crew.name} hari ini.</p>`;
+      } else {
+        salesListEl.innerHTML = crewSales.slice().reverse().map(s => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-200 bg-white">
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-slate-900 truncate">${s.product}</div>
+              <div class="text-xs text-slate-500 mt-0.5">${s.time} • ${s.category}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-sm font-bold text-rose-600">${formatRupiah(s.qty * s.price)}</div>
+              <div class="text-xs text-slate-500">${s.qty} unit</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render monthly category breakdown for selected crew
+      const crewMonthSales = state.sales.filter(
+        s => s.memberId === activeCrewId && (s.date || selectedDate).slice(0, 7) === monthPrefix
+      );
+      const monthParts = monthPrefix.split('-');
+      const monthDate = new Date(Number(monthParts[0]), Number(monthParts[1]) - 1, 1);
+      const monthLabel = monthDate.toLocaleDateString('id-ID', { month: 'long', year: 'numeric' });
+      document.getElementById('crewMonthlySubtitle').textContent = `Akumulasi ${crew.name} periode ${monthLabel} (awal – akhir bulan)`;
+
+      const monthlyCats = [
+        { key: 'Device', label: '1. Device' },
+        { key: 'Acc IoT', label: '2. Acc IoT' },
+        { key: 'Indosat', label: '3. Indosat' },
+        { key: 'XL', label: '4. XL' },
+        { key: 'Telkomsel', label: '5. Telkomsel' },
+        { key: 'Boltec', label: '6. Boltec' },
+        { key: 'CE/TV', label: '7. CE/TV' }
+      ];
+
+      const totalMonthRev = crewMonthSales.reduce((sum, s) => sum + s.qty * s.price, 0);
+      document.getElementById('crewMonthlyBadge').textContent = `Total: ${formatRupiah(totalMonthRev)}`;
+
+      const daysInMonth = autoCrew.daysInMonth;
+      const dayOfMonth = autoCrew.dayOfMonth;
+      const targetMonthly = autoCrew.crewMonthlyTarget;
+      const gapTarget = totalMonthRev - targetMonthly;
+      const estEndOfMonth = Math.round((totalMonthRev / dayOfMonth) * daysInMonth);
+      const monthPct = targetMonthly > 0 ? Math.round((totalMonthRev / targetMonthly) * 100) : 0;
+
+      document.getElementById('crewMonthTarget').textContent = formatRupiah(targetMonthly);
+      const gapEl = document.getElementById('crewMonthGap');
+      if (gapTarget >= 0) {
+        gapEl.textContent = '+' + formatRupiah(gapTarget);
+        gapEl.className = 'text-sm font-bold text-emerald-600 mt-1 block';
+      } else {
+        gapEl.textContent = '-' + formatRupiah(Math.abs(gapTarget));
+        gapEl.className = 'text-sm font-bold text-rose-600 mt-1 block';
+      }
+      const remainingDays = Math.max(1, daysInMonth - dayOfMonth + 1);
+      const remainingGap = Math.max(0, targetMonthly - totalMonthRev);
+      const autoTargetDaily = Math.round(remainingGap / remainingDays);
+      document.getElementById('crewMonthDailyTarget').textContent = formatRupiah(autoTargetDaily);
+      document.getElementById('crewMonthDailySub').textContent = remainingGap === 0
+        ? 'Target bulan ini tercapai'
+        : `Gap ÷ ${remainingDays} hari tersisa`;
+      document.getElementById('crewMonthEstimate').textContent = formatRupiah(estEndOfMonth);
+      document.getElementById('crewMonthPct').textContent = `${monthPct}%`;
+      document.getElementById('crewMonthPctBar').style.width = `${Math.min(monthPct, 100)}%`;
+
+      // Render Target by Kategori table
+      const catTargets = state.categoryTargets || DEFAULT_DATA.categoryTargets;
+      let sumCatTarget = 0;
+      let sumCatActual = 0;
+      let sumCatDaily = 0;
+
+      document.getElementById('crewCatTargetBody').innerHTML = monthlyCats.map(cat => {
+        const targetVal = catTargets[cat.key] || 0;
+        const actualVal = crewMonthSales.filter(s => s.category === cat.key).reduce((sum, s) => sum + s.qty * s.price, 0);
+        const gapVal = actualVal - targetVal;
+        const catDaily = Math.round(Math.max(0, targetVal - actualVal) / autoCrew.remainingDays);
+        const pctVal = targetVal > 0 ? Math.round((actualVal / targetVal) * 100) : 0;
+        sumCatTarget += targetVal;
+        sumCatActual += actualVal;
+        sumCatDaily += catDaily;
+
+        const gapText = gapVal >= 0 ? `+${formatRupiah(gapVal)}` : `-${formatRupiah(Math.abs(gapVal))}`;
+        const gapCls = gapVal >= 0 ? 'text-emerald-600' : 'text-rose-600';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-medium text-slate-800 whitespace-nowrap">${cat.label}</td>
+            <td class="py-2.5 px-3 text-right text-slate-600 whitespace-nowrap">${formatRupiah(targetVal)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-slate-900 whitespace-nowrap">${formatRupiah(actualVal)}</td>
+            <td class="py-2.5 px-3 text-right font-semibold ${gapCls} whitespace-nowrap">${gapText}</td>
+            <td class="py-2.5 px-3 text-right font-semibold text-blue-600 whitespace-nowrap">${formatRupiah(catDaily)}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-2">
+                <div class="w-16 bg-slate-200 rounded-full h-1.5 overflow-hidden hidden sm:block">
+                  <div class="${pctVal >= 100 ? 'bg-emerald-500' : 'bg-rose-600'} h-1.5 rounded-full" style="width: ${Math.min(pctVal, 100)}%"></div>
+                </div>
+                <span class="text-xs font-bold ${pctVal >= 100 ? 'text-emerald-600' : 'text-slate-700'}">${pctVal}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      const sumCatGap = sumCatActual - sumCatTarget;
+      const sumCatPct = sumCatTarget > 0 ? Math.round((sumCatActual / sumCatTarget) * 100) : 0;
+      const sumGapText = sumCatGap >= 0 ? `+${formatRupiah(sumCatGap)}` : `-${formatRupiah(Math.abs(sumCatGap))}`;
+      const sumGapCls = sumCatGap >= 0 ? 'text-emerald-600' : 'text-rose-600';
+
+      document.getElementById('crewCatTargetFoot').innerHTML = `
+        <tr>
+          <td class="py-3 px-3">Total Target by Kategori</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumCatTarget)}</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumCatActual)}</td>
+          <td class="py-3 px-3 text-right ${sumGapCls}">${sumGapText}</td>
+          <td class="py-3 px-3 text-right text-blue-600">${formatRupiah(sumCatDaily)}</td>
+          <td class="py-3 px-3 text-right text-rose-600">${sumCatPct}%</td>
+        </tr>
+      `;
+      document.getElementById('crewCatTargetSummaryBadge').textContent = `Pencapaian: ${sumCatPct}%`;
+    }
+
+    document.getElementById('btnMatrixDay').addEventListener('click', () => setMatrixPeriod('day'));
+    document.getElementById('btnMatrixMtd').addEventListener('click', () => setMatrixPeriod('mtd'));
+    document.getElementById('btnModeLeader').addEventListener('click', () => {
+      if (appMode === 'crew') {
+        document.getElementById('pinErrorMsg').classList.add('hidden');
+        document.getElementById('pinInput').value = '';
+        openModal('pinModal');
+        return;
+      }
+      setAppMode('leader');
+    });
+
+    document.getElementById('pinForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const entered = document.getElementById('pinInput').value.trim();
+      const expected = state.leaderPin || '1234';
+      if (entered === expected) {
+        closeModal('pinModal');
+        setAppMode('leader');
+      } else {
+        document.getElementById('pinErrorMsg').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('btnSaveSync').addEventListener('click', () => {
+      const pinVal = document.getElementById('inputLeaderPin').value.trim();
+      const urlVal = document.getElementById('inputSyncUrl').value.trim();
+      if (pinVal) state.leaderPin = pinVal;
+      state.syncUrl = urlVal;
+      saveState();
+      startSyncPolling();
+      showToast('Pengaturan PIN & Sinkronisasi disimpan');
+    });
+
+    document.getElementById('btnSyncNow').addEventListener('click', () => {
+      pullRemoteState(true);
+    });
+    document.getElementById('btnModeCrew').addEventListener('click', () => setAppMode('crew'));
+
+    document.getElementById('btnCrewAddSale').addEventListener('click', () => {
+      resetSaleModalRows();
+      document.getElementById('saleMember').value = activeCrewId;
+      openModal('saleModal');
+    });
+
+    document.addEventListener('click', e => {
+      const crewBtn = e.target.closest('[data-select-crew]');
+      if (crewBtn) {
+        activeCrewId = crewBtn.getAttribute('data-select-crew');
+        renderCrewMode();
+      }
+    });
+
+    // Initial render
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const apiParam = params.get('api');
+        const modeParam = params.get('mode');
+        if (apiParam) {
+          state.syncUrl = apiParam.trim();
+          saveState(true);
+        }
+        renderAll();
+        if (modeParam === 'crew') {
+          setAppMode('crew');
+        }
+      } catch (e) {
+        renderAll();
+      }
+      startSyncPolling();
+    });
+  </script>
+</body>
+</html>

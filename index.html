@@ -2584,8 +2584,13 @@
           saveState(true);
         }
         renderAll();
-        if (modeParam === 'crew') {
-          setAppMode('crew');
+        if (modeParam === 'leader') {
+  setAppMode('leader');
+} else {
+  setAppMode('crew');
+  const switcher = document.getElementById('btnModeLeader')?.parentElement;
+  if (switcher) switcher.style.display = 'none';
+}
         }
       } catch (e) {
         renderAll();
